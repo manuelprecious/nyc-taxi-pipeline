@@ -1,0 +1,75 @@
+# ==============================================================================
+# 1. FRONTEND DEPENDENCIES & BUILDS (Vite + React)
+# ==============================================================================
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.cache/
+
+# ==============================================================================
+# 2. BACKEND DEPENDENCIES (Node.js / Express)
+# ==============================================================================
+backend/node_modules/
+
+# ==============================================================================
+# 3. PYTHON & MACHINE LEARNING ARTIFACTS (ml-service)
+# ==============================================================================
+# Python bytecode and caching
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+**/.pytest_cache/
+
+# Virtual environments
+**/.venv/
+**/venv/
+**/env/
+**/ENV/
+
+# Jupyter Notebook checkpoints
+**/.ipynb_checkpoints/
+
+# CatBoost training outputs (prevents pollution from local model runs)
+ml-service/catboost_info/
+ml-service/notebooks/catboost_info/
+ml-service/src/models/catboost_info/
+
+# ==============================================================================
+# 4. DATASETS & LARGE FILES
+# ==============================================================================
+# Keeps heavy raw and processed taxi data files out of source control
+data/
+ml-service/notebooks/data/
+**/*.csv
+**/*.parquet
+**/*.pkl
+
+# ==============================================================================
+# 5. ENVIRONMENT VARIABLES & SECRETS
+# ==============================================================================
+# Broad rules to catch any environment variables across your entire stack
+.env
+.env.*
+*.env
+backend/.env
+frontend/.env
+frontend/.env.local
+frontend/.env.development
+frontend/.env.production
+ml-service/.env
+
+# ==============================================================================
+# 6. SYSTEM FILES & LOGS
+# ==============================================================================
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ==============================================================================
+# 7. DOCKER IGNORE TRACKS (Ensuring Docker configs are tracked, but caches are ignored)
+# ==============================================================================
+# We track .dockerignore and Dockerfiles in git, but ignore local container volume mounts
+**/docker/data/
+**/.docker/
