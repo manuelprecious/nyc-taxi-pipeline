@@ -41,7 +41,7 @@ ml-service/src/models/catboost_info/
 data/
 ml-service/notebooks/data/
 **/*.csv
-**/*.parquet
+# **/*.parquet
 **/*.pkl
 
 # ==============================================================================
