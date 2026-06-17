@@ -1,0 +1,8 @@
+# Ignore local dependencies
+node_modules/
+npm-debug.log
+
+# Ignore environment variable targets
+.env
+.git
+.gitignore

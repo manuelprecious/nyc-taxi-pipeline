@@ -1,6 +1,10 @@
 const axios = require('axios');
 
-const ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://127.0.0.1:8000/api/v1/predict/all';
+const ML_SERVICE_URL = process.env.ML_SERVICE_URL;
+
+if (!ML_SERVICE_URL) {
+  throw new Error('FATAL: ML_SERVICE_URL environment variable is not defined.');
+}
 
 const predictFeatures = async (payload) => {
   try {

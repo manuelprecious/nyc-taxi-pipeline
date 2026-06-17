@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgis/postgis:15-3.3-alpine
+    container_name: postgres-db-container
+    environment:
+      - POSTGRES_USER=YOUR_DB_USER
+      - POSTGRES_PASSWORD=YOUR_DB_PASSWORD
+      - POSTGRES_DB=YOUR_DB_NAME
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U YOUR_DB_USER -d YOUR_DB_NAME"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: riddicksmith/nyc-taxi-backend:v1.1
+    container_name: backend-container
+    environment:
+      - DB_USER=YOUR_DB_USER
+      - DB_HOST=db
+      - DB_NAME=YOUR_DB_NAME
+      - DB_PASSWORD=YOUR_DB_PASSWORD
+      - DB_PORT=5432
+      - ML_SERVICE_URL=http://ml-service:8000/api/v1/predict/all
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ml-service:
+    image: riddicksmith/nyc-taxi-ml-service:v1.1
+    container_name: ml-service-container
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: riddicksmith/nyc-taxi-frontend:v1.1
+    container_name: frontend-container
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - ml-service
+
+volumes:
+  pgdata:

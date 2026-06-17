@@ -1,0 +1,27 @@
+# Ignore python cache files (very important for your setup)
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Ignore raw data files and massive parquet historical datasets
+**/notebooks/data/
+**/*.parquet
+**/*.npy
+
+# Ignore training outputs and diagnostic metrics
+**/catboost_info/
+**/notebooks/catboost_info/
+
+# Ignore local virtual environments (if you have any locally created)
+.venv/
+venv/
+env/
+
+# Ignore notebooks used for exploratory data analysis
+**/notebooks/*.ipynb
+
+# Ignore local configuration files
+.env
+.git
+.gitignore

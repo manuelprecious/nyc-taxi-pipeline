@@ -1,0 +1,74 @@
+services:
+  # --- 1. POSTGIS DATABASE SERVICE ---
+  db:
+    image: postgis/postgis:15-3.3-alpine
+    container_name: postgres-db-container
+    environment:
+      POSTGRES_USER: YOUR_DB_USER
+      POSTGRES_PASSWORD: YOUR_DB_PASSWORD
+      POSTGRES_DB: YOUR_DB_NAME
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - nyc-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U YOUR_DB_USER -d YOUR_DB_NAME"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- 2. FASTAPI MACHINE LEARNING SERVICE ---
+  ml-service:
+    container_name: ml-service-container
+    build: ./ml-service
+    image: riddicksmith/nyc-taxi-ml-service:v1.1
+    ports:
+      - "8000:8000"
+    networks:
+      - nyc-network
+    restart: unless-stopped
+
+  # --- 3. NODE.JS BACKEND SERVICE ---
+  backend:
+    container_name: backend-container
+    build: ./backend
+    image: riddicksmith/nyc-taxi-backend:v1.1
+    environment:
+      - DB_USER=YOUR_DB_USER
+      - DB_HOST=db
+      - DB_NAME=YOUR_DB_NAME
+      - DB_PASSWORD=YOUR_DB_PASSWORD
+      - DB_PORT=5432
+      - ML_SERVICE_URL=http://ml-service-container:8000/api/v1/predict/all
+    networks:
+      - nyc-network
+    depends_on:
+      db:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+
+  # --- 4. NGINX + VITE FRONTEND SERVICE ---
+  frontend:
+    container_name: frontend-container
+    build:
+      context: ./frontend
+      args:
+        - VITE_MAPBOX_TOKEN=YOUR_MAPBOX_TOKEN
+        - VITE_MAPBOX_ACCESS_TOKEN=YOUR_MAPBOX_ACCESS_TOKEN
+    image: riddicksmith/nyc-taxi-frontend:v1.1
+    ports:
+      - "80:80"
+    networks:
+      - nyc-network
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+
+networks:
+  nyc-network:
+    driver: bridge

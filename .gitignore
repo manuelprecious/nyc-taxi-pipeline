@@ -58,6 +58,11 @@ frontend/.env.development
 frontend/.env.production
 ml-service/.env
 
+# Whitelist template files so they are tracked by Git
+!.env.example
+!*.env.example
+!**/.env.example
+
 # ==============================================================================
 # 6. SYSTEM FILES & LOGS
 # ==============================================================================
